@@ -1,6 +1,8 @@
 (() => {
-  const { owner, cards } = window.PORTFOLIO;
+  const { owner, platforms, cards } = window.PORTFOLIO;
   const app = document.querySelector('#app');
+  const header = document.querySelector('.site-header');
+  const footer = document.querySelector('.site-footer');
   const ALL = 'Усі';
   const siteTitle = `${owner.name}: картки товарів`;
   let activePlatform = ALL;
@@ -16,11 +18,31 @@
   const section = (title, ...children) =>
     el('section', { className: 'section' }, el('h2', { textContent: title }), ...children);
 
-  const renderHeader = () => {
-    document.querySelector('.owner').textContent = owner.name;
-    const contacts = document.querySelector('.contacts');
-    contacts.hidden = owner.contacts.length === 0;
-    contacts.append(...owner.contacts.map(({ label, href }) => el('a', { textContent: label, href })));
+  const renderHeader = (isHome) => {
+    const [mainContact] = owner.contacts;
+    const name = isHome
+      ? el('h1', { textContent: owner.name, tabIndex: -1 })
+      : el('a', { className: 'owner', href: '#/', textContent: owner.name });
+    const actions = [
+      ...(owner.resume
+        ? [el('a', { className: 'button', href: owner.resume, target: '_blank', rel: 'noopener', textContent: 'Резюме' })]
+        : []),
+      ...(mainContact
+        ? [el('a', { className: 'button button-main', href: mainContact.href, textContent: 'Написати мені' })]
+        : []),
+    ];
+    header.replaceChildren(
+      el('div', {}, name, el('p', { className: 'tagline', textContent: owner.tagline })),
+      ...(actions.length > 0 ? [el('div', { className: 'actions' }, ...actions)] : []));
+  };
+
+  const renderFooter = () => {
+    footer.hidden = owner.contacts.length === 0;
+    footer.append(
+      el('h2', { textContent: 'Контакти' }),
+      el('ul', {},
+        ...owner.contacts.map(({ label, value, href }) =>
+          el('li', {}, `${label}: `, el('a', { href, textContent: value })))));
   };
 
   const tile = (card) =>
@@ -34,11 +56,15 @@
 
   const renderHome = () => {
     const grid = el('ul', { className: 'grid' });
-    const showCards = () =>
-      grid.replaceChildren(
-        ...cards.filter(({ platform }) => activePlatform === ALL || platform === activePlatform).map(tile));
+    const status = el('p', { className: 'status', role: 'status' });
+    const showCards = () => {
+      const visible = cards.filter(({ platform }) => activePlatform === ALL || platform === activePlatform);
+      grid.replaceChildren(...visible.map(tile));
+      status.textContent = visible.length > 0
+        ? `Показано карток: ${visible.length}`
+        : `${activePlatform}: карток поки немає.`;
+    };
 
-    const platforms = [...new Set(cards.map(({ platform }) => platform))];
     const buttons = [ALL, ...platforms].map((name) =>
       el('button', {
         type: 'button',
@@ -53,12 +79,8 @@
 
     showCards();
     app.replaceChildren(
-      el('div', { className: 'intro' },
-        el('h1', { textContent: 'Картки товарів для інтернет-магазинів', tabIndex: -1 }),
-        el('p', { textContent: 'Фото, характеристики, опис і SEO. Відкрийте картку, щоб побачити її повністю та як вона заповнена в адмінці.' })),
-      ...(platforms.length > 1
-        ? [el('div', { className: 'platforms', role: 'group', ariaLabel: 'Платформа' }, ...buttons)]
-        : []),
+      el('div', { className: 'platforms', role: 'group', ariaLabel: 'Платформа' }, ...buttons),
+      status,
       grid);
     document.title = siteTitle;
   };
@@ -116,15 +138,16 @@
 
   const renderRoute = () => {
     const card = cards.find(({ slug }) => location.hash === `#/${slug}`);
+    renderHeader(!card);
     if (card) renderCard(card);
     else renderHome();
   };
 
-  renderHeader();
+  renderFooter();
   renderRoute();
   window.addEventListener('hashchange', () => {
     renderRoute();
     window.scrollTo(0, 0);
-    app.querySelector('h1').focus({ preventScroll: true });
+    document.querySelector('h1').focus({ preventScroll: true });
   });
 })();

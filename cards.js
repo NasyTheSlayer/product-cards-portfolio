@@ -1,8 +1,17 @@
 window.PORTFOLIO = {
   owner: {
     name: 'Назар Левкович',
-    contacts: [],
+    tagline: 'Наповнюю картки товарів для інтернет-магазинів',
+    // Path to a PDF. The button is hidden while this is empty.
+    resume: '',
+    // The first contact is used for the main button in the header.
+    contacts: [
+      { label: 'Telegram', value: '@NasyTheSlayer', href: 'https://t.me/NasyTheSlayer' },
+      { label: 'LinkedIn', value: 'Nazar Levkovych', href: 'https://www.linkedin.com/in/nazar-levkovych-333501266/' },
+      { label: 'Gmail', value: 'nazar.levkovich.2018@gmail.com', href: 'mailto:nazar.levkovich.2018@gmail.com' },
+    ],
   },
+  platforms: ['CS-Cart', 'Хорошоп', 'OpenCart'],
   cards: [
     {
       "slug": "nasos",
